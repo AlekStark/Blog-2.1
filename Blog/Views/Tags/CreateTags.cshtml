@@ -1,0 +1,43 @@
+﻿@model Blog.ViewModels.Tags.TagCreateViewModel
+
+@{
+    ViewData["Title"] = "Добавление тега";
+}
+
+<!-- Ссылка возврата-->
+<div class="container mt-4 mb-2">
+    <a asp-controller="Tags" asp-action="AllTags"
+       class="article-back-link d-inline-block">
+        ← Вернуться к списку тегов
+    </a>
+</div>
+<div class="container mt-4">
+    <!-- Заголовок -->
+    <h1>Добавление тега</h1>
+
+    <hr style="margin: 20px 0; border-top: 1px solid #dee2e6;">
+
+    <!-- Форма -->
+    <form asp-controller="Tags" asp-action="CreateTags" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Поле Название -->
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Название</label>
+            <input asp-for="Name"
+                   class="form-control"
+                   placeholder="Введите название тега"
+                   required />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+
+        <!-- Кнопка Добавить -->
+        <button type="submit" class="btn btn-primary">
+            Добавить
+        </button>
+    </form>
+
+
+</div>

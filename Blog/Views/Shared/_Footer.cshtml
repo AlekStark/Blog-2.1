@@ -1,0 +1,27 @@
+﻿<footer class="site-footer mt-5 py-4 theme-footer">
+    <div class="container">
+        <div class="row align-items-center justify-content-between flex-column-reverse flex-md-row">
+            <!-- Левая часть: копирайт -->
+            <div class="col-md-6 mb-3 mb-md-0 text-center text-md-start">
+                <p class="mb-0 text-muted small">
+                    &copy; 2026 - Разработка персонального блога
+                </p>
+            </div>
+
+            <!-- Правая часть: ссылки навигации -->
+            <div class="col-md-6 text-center text-md-end">
+                <nav class="footer-nav d-flex justify-content-center justify-content-md-end gap-3 flex-wrap">
+                    <a asp-controller="Home" asp-action="About"
+                       class="text-decoration-none text-dark px-2 py-1 rounded hover-scale">
+                        О проекте
+                    </a>
+
+                    <a asp-controller="Home" asp-action="Contacts"
+                       class="text-decoration-none text-dark px-2 py-1 rounded hover-scale">
+                        Контакты
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+</footer>
