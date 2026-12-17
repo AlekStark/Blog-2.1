@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace Blog.Models;
 
@@ -10,7 +11,7 @@ public class UserRole
     public int UserId { get; set; }
 
     [ForeignKey("UserId")] // ← указываем имя FK-поля
-    public User? User { get; set; }
+    public User? User { get; set; };
 
     [Key]
     [Column(Order = 1)]
