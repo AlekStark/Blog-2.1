@@ -121,11 +121,22 @@ public class UserService : IUserService
     }
 
     // ─── Получение (чтение — не действие-аудит; не трогаю) ───
-    public async Task<User?> GetByIdAsync(int id) =>
+    public async Task<UserResponse?> GetByIdAsync(int id) =>
         await _db.Users
-            .Include(u => u.UserRoles)
-                .ThenInclude(ur => ur.Role)
-            .FirstOrDefaultAsync(u => u.Id == id);
+            .AsNoTracking()
+            .Where(u => u.Id == id)
+            .Select(u => new UserResponse
+            {
+                Id = u.Id,
+                Username = u.Username,
+                Email = u.Email,
+                Role = u.UserRoles
+                    .Select(ur => ur.Role.Name)
+                    .FirstOrDefault()
+            })
+            .FirstOrDefaultAsync();
+
+
 
     // ─── Профиль текущего (чтение) ───
     public async Task<User?> GetCurrentUserProfileAsync(int currentUserId)

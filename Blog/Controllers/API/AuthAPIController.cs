@@ -11,8 +11,8 @@ using System.Text;
 
 namespace Blog.Controllers.API;
 
-[ApiController]
-[Route("api/[controller]")]
+//[ApiController]
+//[Route("api/[controller]")]
 public class AuthAPIController : ControllerBase // ← Исправлено имя класса
 {
     private readonly BlogContext _context;

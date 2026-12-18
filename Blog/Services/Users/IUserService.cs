@@ -18,6 +18,6 @@ public interface IUserService
     Task<bool> ExistsByEmailAsync(string email, int? excludeId = null);
 
     // Получение пользователя для отображения
-    Task<User?> GetByIdAsync(int id);
+    Task<UserResponse> GetByIdAsync(int id);
     Task<User?> GetCurrentUserProfileAsync(int currentUserId);
 }

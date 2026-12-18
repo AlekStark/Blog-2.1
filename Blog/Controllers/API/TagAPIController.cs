@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Blog.Controllers.API;
 
-[Route("api/[controller]")]
+//[Route("api/[controller]")]
 public class TagAPIController : ControllerBase
 {
     private readonly BlogContext _context;

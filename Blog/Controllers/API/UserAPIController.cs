@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Blog.Controllers.API;
 
-[Route("api/[controller]")]
+//[Route("api/[controller]")]
 public class UsersAPIController : ControllerBase
 {
     private readonly BlogContext _context;

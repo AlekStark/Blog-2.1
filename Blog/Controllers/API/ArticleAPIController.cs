@@ -8,8 +8,8 @@ using System.Security.Claims;
 
 namespace Blog.Controllers.API;
 
-[ApiController]
-[Route("api/[controller]")]
+//[ApiController]
+//[Route("api/[controller]")]
 public class ArticlesAPIController : ControllerBase
 {
     private readonly BlogContext _context;

@@ -26,6 +26,11 @@ public class UsersController : ControllerBase
         _userFeed = userFeed;
     }
 
+    #region — Регистрация
+
+    /// <summary>
+    /// POST: api/Users/register — регистрация нового пользователя
+    /// </summary>
     [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterViewModel model)
@@ -53,43 +58,66 @@ public class UsersController : ControllerBase
         return Ok(new { message = "Пользователь успешно создан", userId = result.Value, role = "Пользователь" });
     }
 
+    #endregion
+
+    #region — Редактирование
+
+    /// <summary>
+    /// PUT: api/Users/{id} — редактирование пользователя
+    /// </summary>
     [HttpPut("{id}")]
-    public async Task<IActionResult> EditUser(int id, [FromBody] EditUserViewModel model)
+    public async Task<IActionResult> EditUser(string id, [FromBody] EditUserViewModel model)
     {
+        int UserId = int.Parse(id);
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(currentUserId))
             return Unauthorized(new { message = "Требуется аутентификация" });
 
         bool isAdmin = User.IsInRole("Администратор");
-        bool isOwner = int.Parse(currentUserId) == id;
+        bool isOwner = int.Parse(currentUserId) == UserId;
         if (!isAdmin && !isOwner)
             return Forbid();
 
-        var result = await _users.EditAsync(id, model, int.Parse(currentUserId), isAdmin);
+        var result = await _users.EditAsync(UserId, model, int.Parse(currentUserId), isAdmin);
         if (!result.IsSuccess)
             return BadRequest(new { message = result.Error ?? "Не удалось обновить пользователя" });
 
-        return Ok(new { message = "Пользователь успешно обновлён", userId = id });
+        return Ok(new { message = "Пользователь успешно обновлён", userId = UserId });
     }
 
+    #endregion
+
+    #region — Удаление
+
+    /// <summary>
+    /// DELETE: api/Users/{id} — удаление пользователя (только админ)
+    /// </summary>
     [Authorize(Roles = "Администратор")]
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteUser(int id)
+    public async Task<IActionResult> DeleteUser(string id)
     {
+        int UserId = int.Parse(id);
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(currentUserId) || !User.IsInRole("Администратор"))
             return Forbid();
 
         if (!int.TryParse(currentUserId, out int currentUserIdInt))
-            return Forbid();                       // ← 1. не-числовой claim → 403, не 500
+            return Forbid();
 
-        var result = await _users.DeleteAsync(id, currentUserIdInt);   // ← 2. второй аргумент — int, не string
+        var result = await _users.DeleteAsync(UserId, currentUserIdInt);
         if (!result.IsSuccess)
             return NotFound(new { message = result.Error ?? "Пользователь не найден" });
 
         return Ok(new { message = "Пользователь успешно удалён", userId = id });
     }
 
+    #endregion
+
+    #region — Получение всех пользователей
+
+    /// <summary>
+    /// GET: api/Users — список всех пользователей (только админ)
+    /// </summary>
     [Authorize(Roles = "Администратор")]
     [HttpGet]
     public async Task<IActionResult> GetAllUser()
@@ -98,23 +126,33 @@ public class UsersController : ControllerBase
         return Ok(users);
     }
 
+    #endregion
+
+    #region — Получение пользователя по id
+
+    /// <summary>
+    /// GET: api/Users/{id} — пользователь по id (владелец или админ)
+    /// </summary>
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetByUserId(int id)
+    public async Task<IActionResult> GetByUserId([FromRoute] string id)
     {
+        int UserId = int.Parse(id);
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(currentUserId))
             return Unauthorized(new { message = "Требуется аутентификация" });
 
         bool isAdmin = User.IsInRole("Администратор");
-        bool isOwner = int.Parse(currentUserId) == id;
+        bool isOwner = int.Parse(currentUserId) == UserId;
 
         if (!isAdmin && !isOwner)
             return Forbid();
 
-        var user = await _users.GetByIdAsync(id);
+        var user = await _users.GetByIdAsync(UserId);
         if (user == null)
             return NotFound(new { message = "Пользователь не найден" });
 
         return Ok(user);
     }
+
+    #endregion
 }

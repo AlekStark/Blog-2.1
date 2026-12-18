@@ -28,4 +28,21 @@ public class CommentFeedRepository : ICommentFeedRepository
                 Username = c.User != null ? c.User.Username : null
             })
             .ToListAsync();
+    public async Task<CommentListViewModel?> GetCommentByIdAsync(int id)
+    => await _db.Comments
+        .Include(c => c.Article)
+        .Include(c => c.User)
+        .Where(c => c.Id == id)
+        .Select(c => new CommentListViewModel
+        {
+            Id = c.Id,
+            Content = c.Content,
+            ArticleId = c.ArticleId,
+            UserId = (int)c.UserId,
+            CreatedAt = c.CreatedAt,
+            UpdatedAt = c.UpdatedAt,
+            ArticleTitle = c.Article != null ? c.Article.Title : null,
+            Username = c.User != null ? c.User.Username : null
+        })
+        .FirstOrDefaultAsync();
 }

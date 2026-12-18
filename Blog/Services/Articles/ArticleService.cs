@@ -83,15 +83,31 @@ public class ArticleService : IArticleService
 
         if (model.SelectedTagIds is { Count: > 0 })
         {
+            // Проверяем, что все выбранные теги существуют в БД
+            var distinctTagIds = model.SelectedTagIds.Distinct().ToList();
+            var existingTagIds = await _db.Tags
+                .Where(t => distinctTagIds.Contains(t.Id))
+                .Select(t => t.Id)
+                .ToListAsync();
+
+            var missingTagIds = distinctTagIds.Except(existingTagIds).ToList();
+            if (missingTagIds.Count > 0)
+                return Result.Fail("Один или несколько выбранных тегов не найдены");
+
+            // Удаляем старые связи и добавляем новые
             _db.ArticleTags.RemoveRange(article.ArticleTags);
-            foreach (var tagId in model.SelectedTagIds.Distinct())
+            article.ArticleTags.Clear(); // важно: синхронизируем коллекцию в памяти
+
+            foreach (var tagId in distinctTagIds)
             {
                 article.ArticleTags.Add(new ArticleTag { TagId = tagId, ArticleId = article.Id });
             }
         }
         else
         {
+            // Теги не выбраны — удаляем все существующие связи
             _db.ArticleTags.RemoveRange(article.ArticleTags);
+            article.ArticleTags.Clear();
         }
 
         _db.Articles.Update(article);

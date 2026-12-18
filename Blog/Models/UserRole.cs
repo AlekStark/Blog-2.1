@@ -11,7 +11,7 @@ public class UserRole
     public int UserId { get; set; }
 
     [ForeignKey("UserId")] // ← указываем имя FK-поля
-    public User? User { get; set; };
+    public User? User { get; set; }
 
     [Key]
     [Column(Order = 1)]
